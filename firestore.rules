@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      // In a real app, we'd check a specific UID or roles collection.
+      // For this implementation, we bootstrap the user's email if they sign in for admin tasks.
+      return isSignedIn() && (
+        (request.auth.token.email == 'laerciowalter0@gmail.com' || request.auth.token.email == 'claudioagostinho52@gmail.com') &&
+        request.auth.token.email_verified == true
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Chat Messages
+    match /messages/{messageId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if (isSignedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.fromAdmin == false) 
+                   || (isAdmin() && request.resource.data.fromAdmin == true);
+      allow update, delete: if isAdmin();
+    }
+
+    // Startups
+    match /startups/{startupId} {
+      allow read: if true; // Publicly readable
+      allow create: if isAdmin() && isValidId(startupId);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Ideas
+    match /ideas/{ideaId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(ideaId);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Stats
+    match /stats/{statId} {
+      allow read: if true;
+      allow write: if isAdmin();
+      // Allow atomic increments for views from public?
+      // For simplicity, we'll let anyone increment 'views' if they follow schema
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'lastUpdated']);
+    }
+  }
+}

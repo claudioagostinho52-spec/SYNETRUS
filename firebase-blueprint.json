@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "Startup": {
+      "title": "Startup",
+      "description": "A startup portfolio entry",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the startup" },
+        "category": { "type": "string", "description": "Industry category" },
+        "description": { "type": "string", "description": "Short tagline/description" },
+        "content": { "type": "string", "description": "Long-form markdown content" },
+        "logoUrl": { "type": "string", "description": "URL to the startup logo" },
+        "websiteUrl": { "type": "string", "description": "URL to the startup website" },
+        "tags": { "type": "array", "description": "List of tags", "items": { "type": "string" } },
+        "featured": { "type": "boolean", "description": "Whether to highlight on home" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "description", "createdAt"]
+    },
+    "Idea": {
+      "title": "Innovation Idea",
+      "description": "An innovative idea or concept",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "description", "createdAt"]
+    },
+    "Analytics": {
+      "title": "Site Analytics",
+      "description": "Simple counters for the admin dashboard",
+      "type": "object",
+      "properties": {
+        "views": { "type": "number" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A chat message",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "text": { "type": "string" },
+        "fromAdmin": { "type": "boolean" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "startups": {
+      "schema": "Startup",
+      "description": "Collection of startups in the portfolio"
+    },
+    "ideas": {
+      "schema": "Idea",
+      "description": "Collection of innovative ideas"
+    },
+    "stats": {
+      "schema": "Analytics",
+      "description": "Global statistics"
+    },
+    "messages": {
+      "schema": "Message",
+      "description": "Chat messages between users and admin"
+    }
+  }
+}
